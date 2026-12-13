@@ -1,9 +1,9 @@
-import { AtributosDePalabra, Frecuencias } from "./index.js"
+import { AtributosDeFormaDePalabra, Frecuencias } from "./index.js"
 
 export const géneros_de_forma = ["m", "f", "mf", "n"]
 
 
-export function setFrecuencia(atributos: AtributosDePalabra, frecuencias?: Frecuencias) {
+export function setFrecuencia(atributos: AtributosDeFormaDePalabra, frecuencias?: Frecuencias) {
     if (frecuencias) {
         if (frecuencias.general) {
             atributos.frecuencia = frecuencias.general

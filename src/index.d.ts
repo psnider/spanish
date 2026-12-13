@@ -61,91 +61,92 @@ export interface Frecuencias {
 }
 
 
-export interface AtributosBase {
+export interface AtributosDeFormaDeBase {
     parte: PartOfSpeech
     frecuencia?: number
 }
 
 
-interface AtributosDeSustantivo extends AtributosBase, Pick<AtributosConValores, "género" | "pluralidad"> {
+export interface AtributosDeFormaDeSustantivo extends AtributosDeFormaDeBase, Pick<AtributosDeFormaDeConValores, "género" | "pluralidad"> {
     parte: "NOU" | "nou"
 }
 
-interface AtributosDeNombrePropio extends AtributosBase, Pick<AtributosConValores, "género"> {
+export interface AtributosDeFormaDeNombrePropio extends AtributosDeFormaDeBase, Pick<AtributosDeFormaDeConValores, "género"> {
     parte: "NAM" | "nam"
 }
 
-interface AtributosDePronombre extends AtributosBase, Pick<AtributosConValores, "género" | "pluralidad" | "persona">, Pick<Etiquetas, "od" | "oi"> {
+
+export interface AtributosDeFormaDePronombre extends AtributosDeFormaDeBase, Pick<AtributosDeFormaDeConValores, "género" | "pluralidad" | "persona">, Pick<EtiquetasDeForma, "od" | "oi" | "dem" | "relat" | "od" | "oi" | "op" | "comp" | "excl" | "indef" | "interrog"> {
     parte: "PRN"
 }
 
-interface AtributosDeAdjetivo extends AtributosBase, Pick<AtributosConValores, "género" | "pluralidad"> {
+export interface AtributosDeFormaDeAdjetivo extends AtributosDeFormaDeBase, Pick<AtributosDeFormaDeConValores, "género" | "pluralidad"> {
     parte: "ADJ" | "adj"
 }
 
-interface AtributosDeAdverbio extends AtributosBase {
+export interface AtributosDeFormaDeAdverbio extends AtributosDeFormaDeBase {
     parte: "ADV" | "adv"
 }
 
-interface AtributosDeDeterminante extends AtributosBase, Pick<AtributosConValores, "género" | "pluralidad"> {
+export interface AtributosDeFormaDeDeterminante extends AtributosDeFormaDeBase, Pick<AtributosDeFormaDeConValores, "género" | "pluralidad"> {
     parte: "DET"
 }
 
-interface AtributosDePreposición extends AtributosBase {
+export interface AtributosDeFormaDePreposición extends AtributosDeFormaDeBase {
     parte: "ADP"
 }
 
-export interface AtributosDeConjuncciónCoordinante extends AtributosBase {
+export interface AtributosDeFormaDeConjuncciónCoordinante extends AtributosDeFormaDeBase {
     parte: "CON"
 }
 
 
-export interface AtributosDeConjuncciónSubordinativa extends AtributosBase {
+export interface AtributosDeFormaDeConjuncciónSubordinativa extends AtributosDeFormaDeBase {
     parte: "SUB"
 }
 
-interface ComponenteDeContracción {
+export interface ComponenteDeContracción {
   palabra: string
-  atributos: AtributosDePalabra
+  atributos: AtributosDeFormaDePalabra
 }
 
-interface AtributosDeContracción extends AtributosBase {
+export interface AtributosDeFormaDeContracción extends AtributosDeFormaDeBase {
     parte: "CTN" | "ctn"
     expandido: ComponenteDeContracción[]
 }
 
 
-interface AtributosDeInterjección extends AtributosBase {
+export interface AtributosDeFormaDeInterjección extends AtributosDeFormaDeBase {
     parte: "INT" | "int"
 }
 
 
 // FIX: esto es en conflicto con los resultados del conjugador
 // FIX: simplifica o elimina
-interface AtributosDeVerbo extends AtributosBase {
+export interface AtributosDeFormaDeVerbo extends AtributosDeFormaDeBase {
     parte: "VRB" | "vrb"
     deriv?: "inf" | "ger" | "part"
     modo_tiempo?: MoodTense
 }
 
 
-interface AtributosDeOnomatopeya extends AtributosBase {
+export interface AtributosDeFormaDeOnomatopeya extends AtributosDeFormaDeBase {
     parte: "ONO" | "ono"
 }
 
 
-interface AtributosDePuntuación extends AtributosBase {
+export interface AtributosDePuntuación extends AtributosDeFormaDeBase {
     parte: "PNC"
 }
 
 
-interface AtributosDeDesconocido extends AtributosBase {
+export interface AtributosDeFormaDesconocido extends AtributosDeFormaDeBase {
     parte: "UNK"
 }
 
 
 
-export interface AtributosConValores {
+export interface AtributosDeFormaDeConValores {
     parte?: PartOfSpeech
     género?: GéneroDeForma
     pluralidad?: "s" | "p"
@@ -156,7 +157,7 @@ export interface AtributosConValores {
 }
 
 
-export interface Etiquetas {
+export interface EtiquetasDeForma {
     // Estos etiquetas vienen de análisis
     ger?: true,    // gerundio
     inf?: true,    // infinitivo
@@ -180,17 +181,18 @@ export interface Etiquetas {
     poses?: true,     // posesivo
     // ref?: true,    // reflexivo
     relat?: true,     // relativo
+    super?: true,     // superlativo
 }
 
 
-export type AtributosDePalabra = AtributosConValores & Etiquetas
+export type AtributosDeFormaDePalabra = AtributosDeFormaDeConValores & EtiquetasDeForma
 
-// = AtributosDePronombre & AtributosDePreposición & AtributosDeDeterminante & 
-//                 AtributosDeConjuncciónCoordinante & AtributosDeConjuncciónSubordinativa &
-//                 AtributosDeSustantivo & AtributosDeAdjetivo & AtributosDeAdverbio & AtributosDeVerbo &
-//                 AtributosDeContracción & AtributosDeInterjección & AtributosDeOnomatopeya & 
-//                 AtributosDeNombrePropio &
-//                 AtributosDePuntuación & AtributosDeDesconocido
+// = AtributosDeFormaDePronombre & AtributosDeFormaDePreposición & AtributosDeFormaDeterminante & 
+//                 AtributosDeFormaDeConjuncciónCoordinante & AtributosDeFormaDeConjuncciónSubordinativa &
+//                 AtributosDeFormaDeSustantivo & AtributosDeFormaDeAdjetivo & AtributosDeFormaDeAdverbio & AtributosDeFormaDeVerbo &
+//                 AtributosDeFormaDeContracción & AtributosDeFormaDeInterjección & AtributosDeFormaDeOnomatopeya & 
+//                 AtributosDeFormaDeNombrePropio &
+//                 AtributosDeFormaDePuntuación & AtributosDeFormaDesconocido
 
 
 
@@ -198,7 +200,7 @@ export type AtributosDePalabra = AtributosConValores & Etiquetas
 // Empece con el PartOfSpeech, y otros atributos están separados por comas. 
 // Cada PartOfSpeech tiene su propioo formato especifico.
 // En general los atributos son similar con los en diccionarios, o con terminos en lingüistica.
-// Los campos comunes son los de AtributosConValores:
+// Los campos comunes son los de AtributosDeFormaDeConValores:
 //   género: m | f | n
 //   pluralidad: s | p
 //   frecuencia: f=NUMERO
@@ -208,7 +210,7 @@ export type AtributosDePalabra = AtributosConValores & Etiquetas
 //   objeto directo: od
 //   objeto indirecto: oi
 //   objeto de preposición: op
-// También hay atributos menos común que son los de Etiquetas:
+// También hay atributos menos común que son los de EtiquetasDeForma:
 //   adversativo: advers
 //   causal: caus
 //   comparativo: comp

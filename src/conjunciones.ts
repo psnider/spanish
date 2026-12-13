@@ -1,7 +1,7 @@
 import { PartOfSpeech } from "../src_dict/index.js"
-import { Etiquetas } from "./index.js"
+import { EtiquetasDeForma } from "./index.js"
 
-export interface Conjunción extends Pick<Etiquetas, "advers" | "causal" | "conc" | "copulat" | "distrib"> {
+export interface Conjunción extends Partial<Pick<EtiquetasDeForma, "advers" | "causal" | "conc" | "copulat" | "distrib">> {
     partes: ("CON" | "SUB")[]
     cambio_por_sandhi?: string 
     frecuencia: number
@@ -22,6 +22,7 @@ export const indice_de_conjunciones: {[lemma: string]: Conjunción} = {
     porque:   {partes: ["SUB"], causal: true, frecuencia: 600 },
     pues:     {partes: ["SUB"], frecuencia: 300 },
     que:      {partes: ["SUB"], frecuencia: 7000 },   // pron: true
+    salvo:    {partes: ["CON"], frecuencia: 40 },
     si:       {partes: ["SUB"], frecuencia: 200 },
     sino:     {partes: ["CON"], advers: true , frecuencia: 400 },   // noun: true, 
     siquiera: {partes: ["CON","SUB"], conc: true, distrib: true, frecuencia: 30 },   // adv: true, 

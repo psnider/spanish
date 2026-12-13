@@ -1,6 +1,6 @@
-import { AtributosDePalabra } from "./index.js"
+import { AtributosDeFormaDePalabra } from "./index.js"
 
-interface Adverbio extends Pick<AtributosDePalabra, "comp" | "dem" | "distrib" | "excl" | "frecuencia" | "indef" | "interrog" | "relat" > {
+interface Adverbio extends Partial<Pick<AtributosDeFormaDePalabra, "comp" | "dem" | "distrib" | "excl" | "frecuencia" | "indef" | "interrog" | "relat" >> {
 }
 
 
@@ -30,6 +30,7 @@ export const indice_de_adverbios: {[lemma: string]: Adverbio} = {
     aun: {},
     aún: {},
     ayer: {},  // noun: true
+    barato: {},
     bastante: {},  // , pron: true  // adj: true
     bajo: {},  // , ,   // noun: true  // prep: true  // adj: true
     bien: {},   // noun: true
@@ -49,13 +50,15 @@ export const indice_de_adverbios: {[lemma: string]: Adverbio} = {
     demasiado: {indef: true},  // adj: true
     dentro: {},
     después: {},
+    detrás: {},
     donde: {relat: true},  // prep: true
     dónde: {interrog: true},  // noun: true
-    detrás: {},
+    duro: {},
     encima: {},
     entonces: {dem: true},
     especialmente: {},
     exactamente: {},
+    exacto: {},
     fácil: {},  // adj: true
     finalmente: {},
     fuera: {},
@@ -66,6 +69,7 @@ export const indice_de_adverbios: {[lemma: string]: Adverbio} = {
     igual: {},  // noun: true
     incluso: {},
     jamás: {},
+    justo: {},
     lejos: {},  // noun: true
     luego: {},  // conj: true
     mal: {},  // noun: true
@@ -75,6 +79,7 @@ export const indice_de_adverbios: {[lemma: string]: Adverbio} = {
     mucho: {indef: true},  // pron: true  // adj: true
     muy: {},
     nada: {},
+    negativo: {},
     no: {frecuencia: 1000},  // noun: true
     nomás: {},
     nunca: {},
@@ -87,6 +92,7 @@ export const indice_de_adverbios: {[lemma: string]: Adverbio} = {
     raro: {},
     re:  {},  // Riop. re=muy
     realmente: {},
+    regular: {},
     ruidosamente: {},
     según: {relat: true},  // prep: true
     seguro: {},

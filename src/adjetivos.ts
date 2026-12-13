@@ -1,4 +1,4 @@
-import { Etiquetas, Frecuencias } from "./index.js"
+import { EtiquetasDeForma, Frecuencias } from "./index.js"
 
 
 type GrammaticalPerson = "s1" | "s2" | "s3" | "p1" | "p2" | "p3" | "sp3"
@@ -24,7 +24,7 @@ export interface IrregularidadesOrtograficasDeAdjetivos {
 type GénerosDeAdjectivo = "mf" | "n" | "f"
 export type Pluralidad = "s" | "p"
 
-export interface AtributosDeAdjetivo extends Pick<Etiquetas, "comp" | "dem" | "excl" | "indef" | "interrog" | "poses" | "relat">{
+export interface AtributosDeAdjetivo extends Partial<Pick<EtiquetasDeForma, "comp" | "dem" | "excl" | "indef" | "interrog" | "poses" | "relat">> {
     // noun?: true
     // adv?: true
     // prep?: true
@@ -45,7 +45,18 @@ export interface AtributosDeAdjetivo extends Pick<Etiquetas, "comp" | "dem" | "e
 }
 
 
-export const indice_de_adjetivos:        {[lemma: string]: AtributosDeAdjetivo} = {
+// Las palabras que pueden usar como clave del objeto indice_de_adjetivos, por razones del idioma JavaScript.
+// Por ejemplo, "constructor" es una palabra clave y reservada.
+export const lista_de_adjetivos_cuales_son_reservados = new Map<string, AtributosDeAdjetivo>([
+  ["constructor", {géneros: "mf"}],
+]);
+
+
+type IndiceDeAdjetivos = {[lema: string]: AtributosDeAdjetivo}
+// Necesita manejar varias claves afuera de este objeto, cuando palabras también son palabras claves reservadas de javascript.
+// Por ejemplo, "constructor" no puede usar como propiedad de indice_de_adjetivos.
+// Debemos manejar esta catagoría de palabras en el código, referiendo a lista_de_adjetivos_cuales_son_reservados.
+export const indice_de_adjetivos: IndiceDeAdjetivos = {
     actor:         {géneros: "mf"},  // noun: true
     actual:        {géneros: "n"},
     eufórico:      {géneros: "mf"},
@@ -118,6 +129,7 @@ export const indice_de_adjetivos:        {[lemma: string]: AtributosDeAdjetivo} 
     inmediato:     {géneros: "mf"}, 
     internacional: {géneros: "n"},  // noun: true
     junto:         {géneros: "mf"},
+    llano:         {géneros: "mf"},
     libre:         {géneros: "n"},
     malo:          {géneros: "mf", apócope: "mal"},  // noun: true
     marrón:        {géneros: "n"},
@@ -329,5 +341,133 @@ export const indice_de_adjetivos:        {[lemma: string]: AtributosDeAdjetivo} 
     parlante: {géneros: "mf" },
     creciente: {géneros: "n" },
     deportivo: {géneros: "mf" },
+    gemelo: {géneros: "mf" },
+    pájaro: {géneros: "mf", frecuencias: {general: 0.01} },
+    inmenso: {géneros: "mf" },
+    desierto: {géneros: "mf" },
+    terreno: {géneros: "mf" },
+    amarillo: {géneros: "mf" },
+    roso: {géneros: "mf" },
+    rojo: {géneros: "mf" },
+    gris: {géneros: "n" },
+    rodante: {géneros: "n" },
+    indígena: {géneros: "n" },
+    legal: {géneros: "n" },
+    ilegal: {géneros: "n" },
+    cáncer: {géneros: "n" },
+    nativo: {géneros: "mf" },
+    proyecto: {géneros: "mf" },
+    plural: {géneros: "n" },
+    urbano: {géneros: "mf" },
+    rural: {géneros: "n" },
+    español: {géneros: "mf" },
+    americano: {géneros: "mf" },
+    hispano: {géneros: "mf" },
+    exacto: {géneros: "mf" },
+    militares: {géneros: "n" },
+    portátil: {géneros: "n" },
+    científico: {géneros: "mf" },
+    secreto: {géneros: "mf" },
+    justo: {géneros: "mf" },
+    injusto: {géneros: "mf" },
+    caro: {géneros: "mf" },
+    barato: {géneros: "mf" },
+    poblador: {géneros: "mf" },
+    cruel: {géneros: "n" },
+    ultra: {géneros: "n" },
+    uranio: {géneros: "mf" },
+    objetivo: {géneros: "mf" },
+    extremista: {géneros: "n" },
+    residente: {géneros: "n" },
+    raso: {géneros: "mf" },
+    rico: {géneros: "mf" },
+    ideal: {géneros: "n" },
+    civil: {géneros: "n" },
+    postal: {géneros: "n" },
+    atractivo: {géneros: "mf" },
+    uniforme: {géneros: "n" },
+    atómico: {géneros: "mf" },
+    repentino: {géneros: "mf" },
+    inesperado: {géneros: "mf" },
+    molecular: {géneros: "n" },
+    fenomenal: {géneros: "n" },
+    corriente: {géneros: "n" },
+    ordinario: {géneros: "mf" },
+    pariente: {géneros: "n" },
+    salvo: {géneros: "mf" },
+    maligno: {géneros: "mf" },
+    benigno: {géneros: "mf" },
+    leve: {géneros: "n" },
+    visitante: {géneros: "n" },
+    cotidiano: {géneros: "mf" },
+    húngaro: {géneros: "mf" },
+    biográfico: {géneros: "mf" },
+    autobiográfico: {géneros: "mf" },
+    vecino: {géneros: "mf" },
+    artificial: {géneros: "n" },
+    turístico: {géneros: "mf" },
+    diario: {géneros: "mf" },
+    habitual: {géneros: "n" },
+    usual: {géneros: "n" },
+    certero: {géneros: "mf" },
+    duro: {géneros: "mf" },
+    oficial: {géneros: "n" },
+    periódico: {géneros: "mf" },
+    materno: {géneros: "mf" },
+    paterno: {géneros: "mf" },
+    diagnóstico: {géneros: "mf" },
+    agresivo: {géneros: "mf" },
+    múltiple: {géneros: "n" },
+    desigual: {géneros: "n" },
+    semejante: {géneros: "n" },
+    parejo: {géneros: "mf" },
+    sobreviviente: {géneros: "n" },
+    superviviente: {géneros: "n" },
+    viviente: {géneros: "n" },
+    ambos: {géneros: "mf", pluralidad: "p" },
+    previo: {géneros: "mf" },
+    orgánico: {géneros: "mf" },
+    inorgánico: {géneros: "mf" },
+    mineral: {géneros: "n" },
+    similar: {géneros: "n" },
+    posterior: {géneros: "n" },
+    noticiero: {géneros: "mf" },
+    medioambiental: {géneros: "n" },
+    recién: {géneros: "n" },
+    mojado: {géneros: "mf" },
+    destructor: {géneros: "mf" },
+    editor: {géneros: "mf" },
+    colateral: {géneros: "n" },
+    local: {géneros: "n" },
+    hindú: {géneros: "n" },
+    asistente: {géneros: "n" },
+    presente: {géneros: "n" },
+    informativo: {géneros: "mf" },
+    nazi: {géneros: "n" },
+    insignificante: {géneros: "n" },
+    destructivo: {géneros: "mf" },
+    enemigo: {géneros: "mf" },
+    diminuto: {géneros: "mf" },
+    positivo: {géneros: "mf" },
+    negativo: {géneros: "mf" },
+    logístico: {géneros: "mf" },
+    crudo: {géneros: "mf" },
+    complejo: {géneros: "mf" },
+    frenético: {géneros: "mf" },
+    alemán: {géneros: "mf" },
+    curador: {géneros: "mf" },
+    estadounidense: {géneros: "n" },
+    precedente: {géneros: "n" },
+    intencional: {géneros: "n" },
+    básico: {géneros: "mf" },
+    fresco: {géneros: "mf" },
+    minúsculo: {géneros: "mf" },
+    maldito: {géneros: "mf" },
 
-}
+
+    // mfmf: {géneros: "mf" },
+    // mfmf: {géneros: "mf" },
+    // nnnn: {géneros: "n" },
+    // nnnn: {géneros: "n" },
+  }
+

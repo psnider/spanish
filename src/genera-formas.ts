@@ -1,5 +1,5 @@
 import assert from "node:assert"
-import { AtributosDePalabra, AtributosSintetizados, IndiceDePalabrasAtribuidas } from "./index.js"
+import { AtributosDeFormaDePalabra, AtributosSintetizados, IndiceDePalabrasAtribuidas } from "./index.js"
 import { PartOfSpeech } from "../src_dict/index.js"
 
 
@@ -68,7 +68,7 @@ const etiquetas_de_pronombres = [ "ger", "inf", "od", "oi", "op", "part",
                     "advers", "causal", "comp", "conc", "copulat", "dem", "distrib",
                     "excl", "indef", "indet", "interrog", "poses", "relat" ]
 
-export function generaSíntetis(args: {parte?: PartOfSpeech, atributos: AtributosDePalabra}) : AtributosSintetizados {
+export function generaSíntetis(args: {parte?: PartOfSpeech, atributos: AtributosDeFormaDePalabra}) : AtributosSintetizados {
     const {atributos} = args
     const {parte, ...resto} = atributos
     assert(args.parte || parte, `debe poner un valor a parte`)
@@ -77,7 +77,7 @@ export function generaSíntetis(args: {parte?: PartOfSpeech, atributos: Atributo
     const nombres_de_atributos = Object.keys(resto)
     for (let nombre of nombres_de_atributos) {
         if (atributos_con_valores_únicos.includes(nombre)) {
-            const valor = atributos[<keyof AtributosDePalabra> nombre]
+            const valor = atributos[<keyof AtributosDeFormaDePalabra> nombre]
             if (valor) {
                 síntesis += `,${valor}`
             }

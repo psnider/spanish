@@ -1,18 +1,16 @@
 // import "../conjugator/index"
 
-import { AtributosDePalabra, AtributosDePronombre, Frecuencias, GéneroDeForma, IrregularidadesOrtograficas } from "./index.js"
+import { AtributosDeFormaDePalabra, AtributosDeFormaDePronombre, Frecuencias, GéneroDeForma, IrregularidadesOrtograficas } from "./index.js"
 
 
 export type GéneroDePronombre = GéneroDeForma | "a"
 
-type PronombreBase = Pick<AtributosDePalabra, "persona" | "dem" | "relat" | "od" | "oi" | "op" | "comp" | "excl" | "indef" | "interrog" >
+type PronombreBase = Pick<AtributosDeFormaDePalabra, "persona" | "dem" | "relat" | "od" | "oi" | "op" | "comp" | "excl" | "indef" | "interrog" >
 export interface Pronombre extends PronombreBase {
     sujeto?: true
     géneros: GéneroDePronombre
     solo_singular?: true
     solo_plural?: true
-    // El valor indica cual porción del sufijo debe remover.
-    apócope?: string
     frecuencias?: Frecuencias
     irregularidades?: IrregularidadesOrtograficas 
     // formas/ortografías alternativos   
@@ -71,13 +69,14 @@ export const indice_de_pronombres: {[lemma: string]: Pronombre} = {
 
     tal:      { géneros: "n"},   // adj: true, adv: true
     tan:      { géneros: "n", comp: true, dem: true},   // , noun: true, adj: true, adv: true
-    tanto:    { géneros: "mf", apócope: "to", comp: true, dem: true},   // noun: true, adj: true, adv: true, 
+    tanto:    { géneros: "mf", comp: true, dem: true},   // noun: true, adj: true, adv: true, 
     uno:      { géneros: "mf", frecuencias: {f: 50}},   // noun: true, adj: true
     varios:   { géneros: "mf", solo_plural: true, indef: true, irregularidades: {fpl: "varias"}},   // , noun: true
     todo:     { géneros: "mf", indef: true},
 
     cuál:     { géneros: "mf", indef: true, interrog: true},
     cuánto:   { géneros: "mf", interrog: true},
+    ambos:    { géneros: "mf", indef: true, solo_plural: true },
 }
 
 

@@ -5,13 +5,13 @@ import { indice_de_conjunciones } from "./conjunciones.js"
 import { indice_de_contracciones } from "./contracciones.js"
 import { generaFormasDeAdjetivo } from "./genera-formas-de-adjetivos.js"
 import { generaFormasDeSustantivo } from "./genera-formas-de-sustantivos.js"
-import { AtributosDeContracción, AtributosDeDeterminante, AtributosDePronombre, AtributosSintetizados, GéneroDeForma, IndiceDePalabrasAtribuidas } from "./index.js"
+import { AtributosDeFormaDeContracción, AtributosDeFormaDeDeterminante, AtributosSintetizados, GéneroDeForma, IndiceDePalabrasAtribuidas } from "./index.js"
 import { indice_de_interjecciones } from "./interjecciones.js"
 import { indice_de_onomatopeya } from "./onomatopeya.js"
 import { indice_de_preposiciones } from "./preposiciones.js"
 import { indice_de_pronombres } from "./pronombres-etc.js"
 import { indice_de_sustantivos } from "./sustantivos.js"
-import { indice_de_adjetivos } from "./adjetivos.js"
+import { indice_de_adjetivos, lista_de_adjetivos_cuales_son_reservados } from "./adjetivos.js"
 import { géneros_de_forma } from "./lib.js"
 import { generaSíntetis } from "./genera-formas.js"
 import { generaFormasDePronombre } from "./genera-formas-de-pronombres.js"
@@ -37,7 +37,16 @@ function generaTodosFormasDeAdjetivos(todas_formas: IndiceDePalabrasAtribuidas) 
         indice_de_adjetivos[adjetivo.adj] = {géneros: "mf"}
     }
     for (let lema in indice_de_adjetivos) {
-        const formas = generaFormasDeAdjetivo(lema)
+        const adjectivo = indice_de_adjetivos[lema]
+        const formas = generaFormasDeAdjetivo(lema, adjectivo)
+        for (let forma in formas) {
+            todas_formas[forma] = todas_formas[forma] || []
+            todas_formas[forma].push(...formas[forma])
+        }
+    }
+    for (let lema in lista_de_adjetivos_cuales_son_reservados) {
+        const adjectivo = lista_de_adjetivos_cuales_son_reservados.get(lema)
+        const formas = generaFormasDeAdjetivo(lema, adjectivo)
         for (let forma in formas) {
             todas_formas[forma] = todas_formas[forma] || []
             todas_formas[forma].push(...formas[forma])
@@ -73,7 +82,7 @@ function generaTodosFormasDeDeterminantes(todas_formas: IndiceDePalabrasAtribuid
         //  Cómo puede asignar un tipo diferente a determinante_copia
         const { género: género_de_lema, ...resto } = determinante;
         const género: GéneroDeForma = (géneros_de_forma.includes(género_de_lema) ? <GéneroDeForma> género_de_lema : "mf")
-        const atributos: AtributosDeDeterminante = {parte: "DET", género, ...resto}
+        const atributos: AtributosDeFormaDeDeterminante = {parte: "DET", género, ...resto}
         // Los artículos no cambian
         const síntesis = generaSíntetis({parte: "DET", atributos})
         todas_formas[lema] = todas_formas[lema] || []
@@ -118,7 +127,7 @@ function generaTodosFormasDeConjunciones(todas_formas: IndiceDePalabrasAtribuida
 }
 
 
-export function generaListaDePalabrasConAtributos(atributos: AtributosDeContracción) : string {
+export function generaListaDePalabrasConAtributos(atributos: AtributosDeFormaDeContracción) : string {
     let lista = ""
     for (let porción of atributos.expandido) {
         const {palabra, atributos} = porción

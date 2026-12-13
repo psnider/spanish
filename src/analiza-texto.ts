@@ -1,7 +1,7 @@
 import * as fs from "node:fs"
 import { generaListaDePalabrasConAtributos, generaTodasFormasDeTodasPalabras } from "./genera-todas-formas.js"
 import { generaIndiceDeFormasConjugadas } from "conjugador-espanol"
-import { AtributosDeContracción, AtributosDeDesconocido, AtributosDePalabra, AtributosDePronombre, AtributosDePuntuación, AtributosDeVerbo, AtributosSintetizados, ComponenteDeContracción, GrammaticalPersonDePronombre, GéneroDeForma } from "./index.js"
+import { AtributosDeFormaDeContracción, AtributosDeFormaDesconocido, AtributosDeFormaDePalabra, AtributosDeFormaDePronombre, AtributosDePuntuación, AtributosDeFormaDeVerbo, AtributosSintetizados, ComponenteDeContracción, GrammaticalPersonDePronombre, GéneroDeForma } from "./index.js"
 import { generaSíntetis, remueveAcentoDeTerminaciónDeEnclisis } from "./genera-formas.js"
 
 function muestraUso() {
@@ -56,7 +56,9 @@ const signos_de_citas = "\"'\u00AB\u00BB\u2018\u2019\u201A\u201B\u201C\u201D\u20
 const guiones_especiales = "\u2012\u2013\u2014\u2015\u2212\uFE63\uFF0D"
 const puntuacion_base = "`~!^&*()=+{}[\\]:;<>.,?|/¿¡…"
 const puntuación_secuencia_regex = new RegExp(`([${puntuacion_base}${signos_de_citas}${guiones_especiales}]+)`)
-const numero_real_sin_exponente = "(?:[-+]?\\d+(?:\\.\\d*)?|\\.\\d+)"
+const numero_real_sin_exponente = "[-+]?(\\d+(\\.\\d*)?|\\.\\d+)"
+// identifica: $1.25, 30%, 1990s
+const numero_real_con_símbolo = new RegExp(`^[$]?${numero_real_sin_exponente}[%s]?$`)
 const numero_normal_regex = new RegExp(`^${numero_real_sin_exponente}(?:e${numero_real_sin_exponente})?$`)
 const numero_computacional_regex = /^(o[0-7]+|0x[0-9a-f]+)+$/i
 
@@ -139,11 +141,10 @@ const objeto_directo_a_persona_mapa: {[od: string]: {persona: GrammaticalPersonD
     las: {persona: "p3", género: "f"},
 }
 
+// Determina las partes de un enclisis, como: fíjense, fíjensé, irse, irte
 // FIX: necesita apoyar: GERUNDIO + DO
-// FIX: no admite "tranquilo"
-// fíjense, fíjensé, irse, irte
-
-function parsaEnclisis(token: string) : AtributosDeContracción | undefined {
+// FIX: no admite "tranquilo", "llanos", "vaqueros", "parecidos"
+function parsaEnclisis(token: string) : AtributosDeFormaDeContracción | undefined {
     const token_sin_acento_final = remueveAcentoDeTerminaciónDeEnclisis(token)
     const match = token_sin_acento_final.match(enclisis_regex)
     if (match) {
@@ -152,7 +153,7 @@ function parsaEnclisis(token: string) : AtributosDeContracción | undefined {
         const objeto_indirecto = match[2]
         const objeto_directo = match[3]
         if (objeto_indirecto || objeto_directo) {
-            let verbo_atributos: AtributosDeVerbo = {parte: "vrb"}
+            let verbo_atributos: AtributosDeFormaDeVerbo = {parte: "vrb"}
             if (verbo.slice(-1) === "r") {
                 verbo_atributos.deriv = "inf"
             } else if (verbo.slice(-3) === "ndo") {
@@ -165,7 +166,7 @@ function parsaEnclisis(token: string) : AtributosDeContracción | undefined {
             expandido.push({palabra: verbo, atributos: verbo_atributos})
             if (objeto_indirecto) {
                 const persona = objeto_indirecto_a_persona_mapa[objeto_indirecto]
-                let atributos: AtributosDePronombre = {parte: "PRN",  persona}
+                let atributos: AtributosDeFormaDePronombre = {parte: "PRN",  persona}
                 if (objeto_directo) {
                     atributos.oi = true
                 }
@@ -174,10 +175,10 @@ function parsaEnclisis(token: string) : AtributosDeContracción | undefined {
             }
             if (objeto_directo) {
                 const {persona, género} = objeto_directo_a_persona_mapa[objeto_directo]
-                let atributos: AtributosDePronombre = {parte: "PRN", od: true, persona, género}
+                let atributos: AtributosDeFormaDePronombre = {parte: "PRN", od: true, persona, género}
                 expandido.push({palabra: objeto_directo, atributos})
             }
-            const atributos: AtributosDeContracción = {parte: "CTN", expandido}
+            const atributos: AtributosDeFormaDeContracción = {parte: "CTN", expandido}
             return atributos
         }
     }
@@ -223,10 +224,11 @@ function adivinaLosAtributos(token: string, token_está_capitalizado: boolean) :
     }
 }
 
+// pedacitos
 const terminaction_de_diminuativo_regex = /(e?c)?it([ao])s?$/
-// FIX: añada forma de -ísimo/a, p.ej.: muchísimas, poderosísima
 
-function atributosDeDiminuativo(token_en_minúsculo: string) : string[] | undefined {
+
+export function atributosDeDiminuativo(token_en_minúsculo: string) : string[] | undefined {
     let match = token_en_minúsculo.match(terminaction_de_diminuativo_regex)
     if (match) {
         const base = token_en_minúsculo.slice(0, match.index)
@@ -247,6 +249,16 @@ function atributosDeDiminuativo(token_en_minúsculo: string) : string[] | undefi
     }
 }
 
+// forma superlativa, de -ísimo/a, p.ej.: muchísimas, poderosísima, grandísimas
+// grupo de captura 1 => género
+const terminaction_de_superlativo_regex = /ísim([ao])s?$/
+
+function atributosDeSuperlativo(token_en_minúsculo: string) : string[] | undefined {
+    let match = token_en_minúsculo.match(terminaction_de_superlativo_regex)
+    if (match) {
+        return ["adj,super","adv,super"]
+    }
+}
 
 // Genera atributos apropiados por cada token.
 // @return una lista de atributos posibles por token, cada entrada es una lista de posibilidades, y
@@ -265,11 +277,14 @@ export function generaAtributosLéxicosDeTexto(tokenes: string[]) {
             atributos_sintetizados.push(...atributos)
         } else {
             const atributos_diminuativos = atributosDeDiminuativo(token_en_minúsculo)
+            const atributos_superlativos = atributosDeSuperlativo(token_en_minúsculo)
             if (atributos_diminuativos) {
                 atributos_sintetizados.push(...atributos_diminuativos)
+            } else if (atributos_superlativos) {
+                atributos_sintetizados.push(...atributos_superlativos)
             } else if (token_en_minúsculo.match(puntuación_secuencia_regex)) {
                 atributos_sintetizados.push(puntuación)
-            } else if (token_en_minúsculo.match(numero_normal_regex)) {
+            } else if (token_en_minúsculo.match(numero_normal_regex) || token_en_minúsculo.match(numero_real_con_símbolo)) {
                 atributos_sintetizados.push(numero)
             } else {
                 const atributos = adivinaLosAtributos(token_en_minúsculo, token_está_capitalizado)
@@ -310,8 +325,3 @@ function analizaTexto() {
 
 analizaTexto()
 
-// let tokens = "con Y le mandaba el papelito con la hermana que me".split(" ")
-// for (let token of tokens) {
-//     const atributos = todas_palabras[token]
-//     console.log(`${token}: ${JSON.stringify(atributos)}`)
-// }

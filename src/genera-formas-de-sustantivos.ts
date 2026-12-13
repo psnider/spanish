@@ -1,6 +1,6 @@
 import { PartOfSpeech } from "../src_dict/index.js"
-import { IrregularidadesOrtograficasDeSustantivos, SustantivoExcepcional, indice_de_sustantivos } from "./sustantivos.js"
-import { AtributosDePalabra, GéneroDeForma, IndiceDePalabrasAtribuidas } from "./index.js"
+import { IrregularidadesOrtograficasDeSustantivos, Sustantivo, indice_de_sustantivos } from "./sustantivos.js"
+import { AtributosDeFormaDeSustantivo, GéneroDeForma, IndiceDePalabrasAtribuidas } from "./index.js"
 import { añadaSiEsNuevo, generaPlural, generaSíntetis, remueveUltimaAcento, vocales_acentados_al_final_regex } from "./genera-formas.js"
 import { géneros_de_forma, setFrecuencia } from "./lib.js"
 import assert from "assert"
@@ -28,11 +28,12 @@ function generaFormaFemeninaSingularDeSustantivo(lema: string, irregularidades?:
 }
 
 
-function generaSingularYPluralDeSustantivo(formas: IndiceDePalabrasAtribuidas, base: string, parte: PartOfSpeech, género_de_forma: GéneroDeForma, sustantivo: SustantivoExcepcional) : void {
+function generaSingularYPluralDeSustantivo(formas: IndiceDePalabrasAtribuidas, base: string, género_de_forma: GéneroDeForma, sustantivo: Sustantivo) : void {
     const {frecuencias, solo_plural, irregularidades} = sustantivo
+    const parte = "NOU"
     if (!solo_plural) {
         const forma = irregularidades?.[<keyof IrregularidadesOrtograficasDeSustantivos> género_de_forma] || base
-        const atributos: AtributosDePalabra = {parte, género: género_de_forma, pluralidad: "s"}
+        const atributos: AtributosDeFormaDeSustantivo = {parte, género: género_de_forma, pluralidad: "s"}
         setFrecuencia(atributos, frecuencias)
         const síntesis = generaSíntetis({atributos})
         añadaSiEsNuevo(formas, forma, síntesis)
@@ -40,30 +41,30 @@ function generaSingularYPluralDeSustantivo(formas: IndiceDePalabrasAtribuidas, b
     // TODO: es posible utilizar reglas de acentuación en lugar de irregularidades, vea "imágenes"
     const clave_plural = <keyof IrregularidadesOrtograficasDeSustantivos> (género_de_forma + "pl")
     let plural = (irregularidades?.[clave_plural]) || (solo_plural ? base : generaPlural(base))
-    const atributos: AtributosDePalabra = {parte, género: género_de_forma, pluralidad: "p"}
+    const atributos: AtributosDeFormaDeSustantivo = {parte, género: género_de_forma, pluralidad: "p"}
     setFrecuencia(atributos, frecuencias)
     const síntesis = generaSíntetis({atributos})
     añadaSiEsNuevo(formas, plural, síntesis)
 }
 
 
-function añadaFormasDeSustantivo(formas: IndiceDePalabrasAtribuidas, lema: string, parte: PartOfSpeech, sustantivo: SustantivoExcepcional) {
-    const {género, solo_plural, frecuencias, irregularidades} = sustantivo
+function añadaFormasDeSustantivo(formas: IndiceDePalabrasAtribuidas, lema: string, sustantivo: Sustantivo) {
+    const {género, irregularidades} = sustantivo
     switch (género) {
         case "m":
         case "f":
             // if (irregularidades) {
             //     console.log(`lema=${lema} tiene irregularidades inesperadas`)
             // }
-            generaSingularYPluralDeSustantivo(formas, lema, parte, género, sustantivo)
+            generaSingularYPluralDeSustantivo(formas, lema, género, sustantivo)
             break
         case "mf":
             const femenina = generaFormaFemeninaSingularDeSustantivo(lema, irregularidades)
             if (femenina !== lema) {
-                generaSingularYPluralDeSustantivo(formas, lema, parte, "m", sustantivo)
-                generaSingularYPluralDeSustantivo(formas, femenina, parte, "f", sustantivo)
+                generaSingularYPluralDeSustantivo(formas, lema, "m", sustantivo)
+                generaSingularYPluralDeSustantivo(formas, femenina, "f", sustantivo)
             } else {
-                generaSingularYPluralDeSustantivo(formas, lema, parte, "mf", sustantivo)
+                generaSingularYPluralDeSustantivo(formas, lema, "mf", sustantivo)
             }
             // if (irregularidades?.n) {
             //     const atributos: AtributosDePalabra = {parte, género: "n", pluralidad: "s"}
@@ -75,8 +76,8 @@ function añadaFormasDeSustantivo(formas: IndiceDePalabrasAtribuidas, lema: stri
             // if (irregularidades) {
             //     console.log(`lema=${lema} tiene irregularidades inesperadas`)
             // }
-            generaSingularYPluralDeSustantivo(formas, lema, parte, "m", sustantivo)
-            generaSingularYPluralDeSustantivo(formas, lema, parte, "f", sustantivo)
+            generaSingularYPluralDeSustantivo(formas, lema, "m", sustantivo)
+            generaSingularYPluralDeSustantivo(formas, lema, "f", sustantivo)
             break
     }
 }
@@ -86,34 +87,17 @@ function añadaFormasDeSustantivo(formas: IndiceDePalabrasAtribuidas, lema: stri
 const terminaciones_femininas_regex = /((a|á|e|o)s?)|((d|l|ión|o|r|z)(es)?)$/
 
 
-function verificaConsistenciaDeEspecificación(lema: string, sustantivo: SustantivoExcepcional) {
-    const género_de_sustantivo = sustantivo.género
-    for (let id_restrigindo of sustantivo.significados) {
-        const componentes = id_restrigindo.id.split(",")
-        const forma = componentes[0]
-        const género_de_forma = componentes[1]
-        if (género_de_forma === "f") {
-            if (género_de_sustantivo !== "a") {
-                if (lema !== forma) {
-                    const match = forma.match(terminaciones_femininas_regex)
-                    assert(match, `${lema} (femenina) tiene una forma incongruente: ${forma}`)
-                }
-            }
-        } else {
-            assert(lema === forma, `${lema} tiene una forma incongruente: ${forma}`)
-        }
-    }
-}
-
-
 export function generaFormasDeSustantivo(lema: string) : IndiceDePalabrasAtribuidas {
     const sustantivo = indice_de_sustantivos[lema]
     let formas: IndiceDePalabrasAtribuidas = {}
     if (sustantivo) {
-        verificaConsistenciaDeEspecificación(lema, sustantivo)
-        añadaFormasDeSustantivo(formas, lema, "NOU", {...sustantivo})
-        if (sustantivo.adicional) {
-            añadaFormasDeSustantivo(formas, lema, "NOU", {...sustantivo.adicional})
+        añadaFormasDeSustantivo(formas, lema, {...sustantivo})
+        const {forma_alterniva, abr, ...sustantivo_resto} = sustantivo
+        if (forma_alterniva) {
+            añadaFormasDeSustantivo(formas, forma_alterniva, {...sustantivo_resto})
+        }
+        if (abr) {
+            añadaFormasDeSustantivo(formas, abr, {...sustantivo_resto})
         }
     }
     let necesita_f = (sustantivo.género !== "m")
